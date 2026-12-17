@@ -44,6 +44,8 @@ textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px soli
 #head{flex:none;padding:8px 24px 6px}
 #eyebrow{margin:0;font:500 15px var(--mono);color:var(--A);letter-spacing:.04em;text-transform:uppercase}
 #idea{font:800 40px/1.06 var(--disp);letter-spacing:-.025em;margin:2px 0 0}
+#simple{margin:6px 0 0;font-size:22px;color:var(--ink)}
+#simple[hidden]{display:none}
 #stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:6px 24px 10px}
 #fig{min-height:0;display:flex;flex-direction:column;gap:6px;background:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:2px solid var(--ink);border-radius:20px;padding:8px 10px}
 #svg{flex:1;min-height:0;width:100%;display:block}
@@ -60,6 +62,7 @@ textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px soli
 
 .line{margin:0;color:var(--mut);padding:2px 0 2px 14px;border-left:5px solid var(--rule)}
 .line.new{color:var(--ink);border-left-color:var(--A)}
+.viejo{display:none!important}
 .in{animation:in .45s ease both}
 svg .in{animation:fade .45s ease both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
@@ -135,15 +138,17 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
 .cl{fill:var(--B);font-family:var(--mono)}
 
 /* pantallas bajas (la demo dentro de la app, en un proyector): menos alto en cabecera y pie, más figura */
-@media (max-height:640px) and (min-width:761px){
+@media (max-height:780px) and (min-width:761px){
  #rt{max-height:78px}
  #prog{padding-top:4px}
  #head{padding:2px 24px 2px}
  #idea{font-size:30px}
+ #simple{font-size:18px;margin-top:2px}
  footer{padding:4px 24px 6px}
  footer button{min-height:36px;font-size:16px;white-space:nowrap;padding:0 14px}
  #count{font-size:13px;white-space:nowrap}
  .box{font-size:21px;padding:10px 14px}
+ table.t td,table.t th{padding-top:2px;padding-bottom:2px}
 }
 @media (max-width:760px){
  body{height:auto;min-height:100dvh;overflow:auto;font-size:18px}
@@ -151,6 +156,7 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
  #prog{padding:8px 12px 0}
  #head{padding:6px 16px 4px}
  #idea{font-size:26px}
+ #simple{font-size:18px}
  #stage{display:flex;flex-direction:column;gap:12px;padding:4px 16px 8px}
  #svg{flex:none;height:auto;aspect-ratio:600/440}
  #side{overflow:visible}
@@ -170,7 +176,7 @@ body.replay #stage *{transition:none!important;animation:none!important}
 <body>
 <nav id="prog" aria-label="Escenas"></nav>
 <header id="route"><svg id="rt" viewBox="0 0 1000 124" role="img" aria-label="Mapa del viaje de ida y vuelta"></svg></header>
-<div id="head"><p id="eyebrow"></p><h1 id="idea"></h1></div>
+<div id="head"><p id="eyebrow"></p><h1 id="idea"></h1><p id="simple" hidden></p></div>
 <main id="stage">
  <div id="fig">
   <svg id="svg" viewBox="0 0 600 440" role="img" aria-label="Figura de la escena"></svg>
@@ -182,6 +188,7 @@ body.replay #stage *{transition:none!important;animation:none!important}
  <button id="prev" aria-label="Anterior">←<span class="lg"> Anterior</span></button>
  <button id="reset" aria-label="Reiniciar escena">↺<span class="lg"> Reiniciar escena</span></button>
  <span id="count"></span>
+ <button id="modo" hidden></button>
  <button id="notesBtn" aria-label="Notas del presentador">Notas<span class="lg"> (N)</span></button>
  <button id="next" class="pri">Siguiente →</button>
 </footer>
@@ -351,7 +358,7 @@ function tablaB(F,a,anim){
 // ---------------- escenas ----------------
 const SI=D.si,NO=D.no;
 let SC=[
-{name:"Portada",at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Proyecto Final · Par 1",idea:"Ida y vuelta: 3-SAT → Independent Set",
+{name:"Portada",simple:"Cambiamos un problema difícil por otro, una máquina resuelve el segundo y traducimos la respuesta de vuelta.",corto:[[0],[1],[2,3]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Proyecto Final · Par 1",idea:"Ida y vuelta: 3-SAT → Independent Set",
  note:"Nuestro par es el 1. No resolvemos 3-SAT directamente: lo traducimos a Independent Set, lo resolvemos con un programa entero en milp y traemos la respuesta de vuelta con h. El verificador de 3-SAT comprueba lo que regresa.",
  steps:[
  (c,a)=>{defs();H(`<p class="tagline">Proyecto Final · Par 1 · Julián León y María Emilia Granda · CMP-4007 Algoritmos Avanzados</p>`,"",a);
@@ -368,7 +375,7 @@ let SC=[
  (c,a)=>H("Nosotros escribimos y demostramos <b>f</b>, el <b>programa entero</b>, <b>h</b> y los <b>dos verificadores</b>. El solver es lo único que no escribimos.","box sm",a)
  ]},
 
-{name:"Los problemas",at:["X","FX"],tok:"X",ref:"Los dos problemas",idea:"B = 3-SAT y A = Independent Set",
+{name:"Los problemas",simple:"En uno hay que cumplir todas las cláusulas. En el otro, elegir puntos que no estén unidos.",corto:[[0],[1],[2,3]],at:["X","FX"],tok:"X",ref:"Los dos problemas",idea:"B = 3-SAT y A = Independent Set",
  note:"Los dos son problemas de decisión: la respuesta es sí o no. En 3-SAT cada cláusula tiene exactamente tres literales de variables distintas. En Independent Set buscamos k vértices sin aristas entre ellos.",
  steps:[
  (c,a)=>{const g=E("g",{class:a?"in":""},svg);SI.F.forEach((cl,j)=>T(g,300,50+j*42,`C${j+1} = (${cl.map(lit).join(" ∨ ")})`,24,"cl"));
@@ -380,7 +387,7 @@ let SC=[
  (c,a)=>say("La respuesta es <b>sí</b> (con un certificado) o <b>no</b>. N = número de vértices, |E| = número de aristas.",a)
  ]},
 
-{name:"En NP",at:["FX","OK"],tok:"OK",ref:"1.1 · 2.1",idea:"A y B están en NP: los certificados se revisan rápido",
+{name:"En NP",simple:"Encontrar una respuesta puede ser difícil; revisarla es rápido.",at:["FX","OK"],tok:"OK",ref:"1.1 · 2.1",idea:"A y B están en NP: los certificados se revisan rápido",
  note:"Un certificado de Independent Set es el conjunto S. Se revisa en O(|S| + |E|). Un certificado de 3-SAT es una asignación. Se revisa en O(n + m). Por eso los dos están en NP.",
  steps:[
  (c,a)=>{c.g=p5(a);c.S=[0,2,4];c.g.sel(c.S);c.k=3;say("Certificado de A: el conjunto S = {1, 3, 5}, con k = 3.",a);
@@ -392,7 +399,7 @@ let SC=[
  (c,a)=>say("Costo: O(n + m). Entonces <b>B ∈ NP</b>.",a)
  ]},
 
-{name:"Programa de A",at:["FX","MILP"],tok:"MILP",ref:"1.2",idea:"El programa entero de Independent Set",
+{name:"Programa de A",simple:"Cada vértice es un interruptor: 1 si lo elijo, 0 si no. Las reglas se escriben como desigualdades.",corto:[[0],[1],[2,3],[4,5]],at:["FX","MILP"],tok:"MILP",ref:"1.2",idea:"El programa entero de Independent Set",
  note:"Una variable 0/1 por vértice. Por cada arista, a lo sumo uno de sus extremos. Y al menos k en total. No hay objetivo: solo factibilidad. Son N variables y |E| + 1 restricciones.",
  steps:[
  (c,a)=>{c.g=p5(a);c.g.V.forEach((_,i)=>c.g.mark(i,"x"+sub(i+1),-48,18));
@@ -407,7 +414,7 @@ let SC=[
  (c,a)=>H(`<b>El solver no se cree.</b><br>status 0 → se redondea y pasa por verificador_A.<br>status 2 → infactible: «no».<br>Cualquier otro (límite de tiempo, «Solve error») → <b>indeterminado</b>, no es un «no».`,"box sm",a)
  ]},
 
-{name:"Teorema 1.3",at:["FX","MILP"],tok:"MILP",ref:"1.3",full:true,idea:"Certificados de A = soluciones enteras factibles",
+{name:"Teorema 1.3",simple:"El programa no pierde ni inventa respuestas: sus soluciones son justo los conjuntos que buscamos.",corto:[[0],[1,2]],at:["FX","MILP"],tok:"MILP",ref:"1.3",full:true,idea:"Certificados de A = soluciones enteras factibles",
  note:"Las dos direcciones del teorema de la formulación. De un certificado sale una solución entera, y de una solución entera sale un certificado. La lectura es S = {v : x_v = 1}.",
  steps:[
  (c,a)=>H(`<span class="mk">⇒</span><div><b>De certificado a solución.</b> Sea S independiente con |S| ≥ k.<br>Pongo x<sub>v</sub> = 1 si v ∈ S, y 0 si no.<br>Cada arista tiene a lo sumo un extremo en S, así que: x<sub>u</sub> + x<sub>v</sub> ≤ 1.<br>Y además: Σ x<sub>v</sub> = |S| ≥ k.</div>`,"row",a),
@@ -416,18 +423,18 @@ let SC=[
  (c,a)=>H(`<p class="src">Función de lectura: S = {v : x<sub>v</sub> = 1}. En el código, los flotantes de milp se redondean primero.</p>`,"",a)
  ]},
 
-{name:"Traducción f",at:["X","FX"],tok:"FX",ref:"2.2",key:true,idea:"f: un triángulo por cláusula y aristas entre opuestos",
+{name:"Traducción f",simple:"El grafo pone las reglas: un literal por cláusula, y ninguna contradicción.",corto:[[0],[1],[2],[3,4]],at:["X","FX"],tok:"FX",ref:"2.2",key:true,idea:"f: un triángulo por cláusula y aristas entre opuestos",
  note:"f crea un vértice por cada aparición de literal, une los tres de cada cláusula en un triángulo, une cada x_i con cada ¬x_i y pone k = m. El grafo tiene 3m vértices y O(m²) aristas.",
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});c.g.allV("hide");c.g.allE("hide");say(`x = ${fmtF(SI.F)}`,a);
   seq(a,[...c.g.lab.keys()],140,i=>c.g.vc(i,"hide",false));say(`Un vértice por cada literal de cada cláusula: 3m = <b>${c.g.N}</b> vértices.`,a)},
- (c,a)=>{const t=c.g.E.filter(c.g.isTri);seq(a,t,120,([u,v])=>c.g.e(u,v).classList.remove("hide"));say(`Un triángulo por cláusula: <b>${t.length}</b> aristas.`,a)},
- (c,a)=>{const o=c.g.E.filter(e=>!c.g.isTri(e));seq(a,o,220,([u,v])=>c.g.e(u,v).classList.remove("hide"));say(`Una arista entre cada x<sub>i</sub> y cada ¬x<sub>i</sub>: <b>${o.length}</b> aristas.`,a)},
+ (c,a)=>{const t=c.g.E.filter(c.g.isTri);seq(a,t,120,([u,v])=>c.g.e(u,v).classList.remove("hide"));say(`Un triángulo por cláusula: <b>${t.length}</b> aristas.<br>Así no se eligen dos literales de la misma cláusula.`,a)},
+ (c,a)=>{const o=c.g.E.filter(e=>!c.g.isTri(e));seq(a,o,220,([u,v])=>c.g.e(u,v).classList.remove("hide"));say(`Una arista entre cada x<sub>i</sub> y cada ¬x<sub>i</sub>: <b>${o.length}</b> aristas.<br>Así no se elige un literal y su opuesto.`,a)},
  (c,a)=>{const m=c.g.m;H(`<div class="counter"><b>k = ${c.g.k}</b><span>= m</span><span class="f">N = 3m = ${c.g.N} vértices · |E| = ${c.g.E.length} ≤ 3m + C(3m, 2) = O(m²) · se construye en O(m²)</span></div>`,"",a)},
  (c,a)=>say("Idea: elegir un vértice de un triángulo es elegir <b>qué literal hace verdadera</b> esa cláusula.",a)
  ]},
 
-{name:"Ida ⇒",at:["X","FX"],tok:"FX",ref:"2.3 · dirección ⇒",key:true,idea:"Ida: si x se satisface, f(x) tiene un independiente de tamaño m",
+{name:"Ida ⇒",simple:"Si la fórmula tiene solución, el grafo también tiene la suya.",corto:[[0,1],[2],[3,4],[5]],at:["X","FX"],tok:"FX",ref:"2.3 · dirección ⇒",key:true,idea:"Ida: si x se satisface, f(x) tiene un independiente de tamaño m",
  note:"Tomo una asignación que satisface x. En cada cláusula elijo un literal verdadero. Quedan m vértices en triángulos distintos y sin opuestos, porque los dos serían verdaderos.",
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});c.as=[false,false,true,true];say(`x se satisface, por ejemplo con ${asig(c.as,3)}.`,a)},
@@ -438,7 +445,7 @@ let SC=[
  (c,a)=>{const R=verA(c.g.N,c.g.E,c.g.k,c.S);verdict(`S es independiente y |S| = m = ${c.S.length}. Entonces f(x) es «sí».`,R.ok,a)}
  ]},
 
-{name:"Vuelta ⇐ y h",at:["MILP","S","HS","OK"],tok:"HS",ref:"2.3 · dirección ⇐ · 2.4",key:true,idea:"Vuelta: de cualquier S de milp sale una asignación",
+{name:"Vuelta ⇐ y h",simple:"Si el grafo tiene solución, la fórmula también, y h dice cuál es.",corto:[[0],[1],[2],[3],[4,5]],at:["MILP","S","HS","OK"],tok:"HS",ref:"2.3 · dirección ⇐ · 2.4",key:true,idea:"Vuelta: de cualquier S de milp sale una asignación",
  note:"Este S lo devolvió milp de verdad. Cada triángulo admite a lo sumo uno de S y hay m triángulos, así que S tiene exactamente uno por cláusula. No puede tener x_i y ¬x_i. Entonces h da una asignación que satisface todas las cláusulas.",
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});seq(a,SI.S,250,v=>c.g.vc(v,"sel"));
@@ -453,7 +460,7 @@ let SC=[
  (c,a)=>verdict(`h(S) satisface x: x es «sí». Costo de h: O(n + |S|).`,c.R.ok,a)
  ]},
 
-{name:"Cualquier S",at:["MILP","S","HS","OK"],tok:"S",ref:"2.5",key:true,idea:"h funciona con cualquier solución que devuelva milp",
+{name:"Cualquier S",simple:"El solver puede devolver una solución u otra: todas sirven.",at:["MILP","S","HS","OK"],tok:"S",ref:"2.5",key:true,idea:"h funciona con cualquier solución que devuelva milp",
  note:"El solver no tiene por qué devolver la solución bonita. Le pedimos otras soluciones agregando un corte por cada S ya vista. Las cinco pasan el verificador de 3-SAT.",
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});H(`Corte por cada S ya vista:<br>Σ<sub>v∈S</sub> x<sub>v</sub> ≤ |S| − 1`,"box sm",a);
@@ -469,7 +476,7 @@ let SC=[
   say(`Las ${as.length} pasan verificador_B${ok?"":" (¡no todas!)"}. Dan ${d} asignaciones distintas: S distintas pueden dar la misma asignación. El argumento no depende de qué S devuelva milp.`,a)}
  ]},
 
-{name:"Caso NO",at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:true,idea:"Caso «no»: milp dice infactible, pero la relajación no",
+{name:"Caso NO",simple:"Cuando no hay solución, el programa entero lo detecta. Si se permiten medios valores, ya no.",corto:[[0],[1],[2],[3],[4,5]],at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:true,idea:"Caso «no»: milp dice infactible, pero la relajación no",
  note:"Las ocho cláusulas posibles sobre tres variables: cada asignación viola exactamente una. milp devuelve status 2, así que x es «no». Pero la relajación lineal sí es factible: la programación lineal sola no decide 3-SAT.",
  steps:[
  (c,a)=>{c.g=FG(NO.F,{a});say(`x = las ${NO.F.length} cláusulas posibles sobre x₁, x₂, x₃.`,a)},
@@ -484,7 +491,7 @@ let SC=[
  (c,a)=>verdict("La programación lineal sola dice «sí» a una fórmula «no». Por eso hace falta programación <b>entera</b>.",false,a)
  ]},
 
-{name:"Evidencia",at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"1.4 · 2.5",full:true,idea:"Baterías: el solver coincide con la fuerza bruta",
+{name:"Evidencia",simple:"Comparamos con probar todas las opciones, y las respuestas coinciden.",at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"1.4 · 2.5",full:true,idea:"Baterías: el solver coincide con la fuerza bruta",
  note:"Todo esto corre con make pruebas. Es evidencia, no demostración: las demostraciones van escritas en el informe.",
  steps:[
  (c,a)=>{const b=D.baterias;H(`<div class="counter"><b>${b.A_si+b.A_no}</b><span>grafos (${b.A_si} «sí», ${b.A_no} «no»)</span><span class="f">milp y la fuerza bruta de Independent Set coinciden en todos. Todo S pasa verificador_A. La relajación fue factible en ${b.A_no_relajacion_factible} de los ${b.A_no} «no».</span></div>`,"",a)},
@@ -493,7 +500,7 @@ let SC=[
  (c,a)=>H("Evidencia, no demostración: las pruebas de corrección van escritas en el informe.","verdict wait",a)
  ]},
 
-{name:"Experimento",at:["X","FX","MILP"],tok:"MILP",ref:"3.1 – 3.4",full:true,idea:"Parte 3: ¿vale la pena el desvío?",
+{name:"Experimento",simple:"¿Conviene pasar por el grafo o ir directo? Se mide con las mismas fórmulas.",corto:[[0],[1],[2,3]],at:["X","FX","MILP"],tok:"MILP",ref:"3.1 – 3.4",full:true,idea:"Parte 3: ¿vale la pena el desvío?",
  note:"Comparamos el viaje por Independent Set con 3-SAT formulado directamente. Aquí solo se cuentan variables y restricciones. Los tiempos se miden después de escribir la hipótesis.",
  steps:[
  (c,a)=>{H(`<b>Directo (3.1):</b> y<sub>i</sub> ∈ {0, 1} por variable y, por cláusula, Σ (literales verdaderos) ≥ 1.<br>n variables y m restricciones.`,"box sm",a);
@@ -503,7 +510,7 @@ let SC=[
  (c,a)=>H("Pendiente: escribir la hipótesis (HIPOTESIS.md) <b>antes</b> de medir. Después: <b>make experimento</b>.","verdict wait",a)
  ]},
 
-{name:"Extra: AG",at:["FX","S","HS","OK"],tok:"S",ref:"Extra · algoritmo genético",idea:"Un algoritmo genético en A, de vuelta a B",
+{name:"Extra: AG",simple:"Otra forma de buscar en el grafo: mejorar candidatos generación tras generación.",corto:[[0],[1],[4]],at:["FX","S","HS","OK"],tok:"S",ref:"Extra · algoritmo genético",idea:"Un algoritmo genético en A, de vuelta a B",
  note:"El AG busca; no demuestra. Lo que devuelve pasa por los mismos verificadores, y lo comparamos con el máximo exacto de milp. Nunca puede decir «no».",
  steps:[
  (c,a)=>{chartAG(c,null,a);H(`Cada individuo es un vector x ∈ {0,1}<sup>N</sup>: el mismo x<sub>v</sub> del programa entero.`,"box sm a",a);
@@ -529,7 +536,7 @@ let SC=[
   H(`<table class="t"><tr><th>n</th><th>AG = α</th><th>«sí» certificado</th><th>s AG (media)</th><th>s milp α (media)</th></tr>${R.map(r=>`<tr><td>${r.n}</td><td>${r.optimo} / ${r.total}</td><td>${r.si}</td><td>${r.seg_ag}</td><td>${r.seg_milp}</td></tr>`).join("")}</table><p class="src">Salida de make ag (resultados/ag.csv).</p>`,"",a)}
  ]},
 
-{name:"Conclusión",at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"Cierre",full:true,idea:"resolver_B(x) = h(resolver_A(f(x)))",
+{name:"Conclusión",simple:"Ida, solver y vuelta: cada pieza tiene su demostración.",corto:[[0,1],[2,3],[4]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"Cierre",full:true,idea:"resolver_B(x) = h(resolver_A(f(x)))",
  note:"Cerramos con las piezas demostradas. A y B están en NP, el programa es correcto en las dos direcciones, f es polinomial y correcta, y h funciona para cualquier solución.",
  steps:[
  (c,a)=>H(`<span class="mk">✓</span><div><b>A y B en NP</b>: verificadores en O(|S| + |E|) y O(n + m).</div>`,"row",a),
@@ -539,7 +546,7 @@ let SC=[
  (c,a)=>{H("resolver_B(x) = h(resolver_A(f(x)))","eq",a);H(`<p class="src">Reducción: Dasgupta, Papadimitriou y Vazirani, <i>Algorithms</i>, §8.3, págs. 263–265.</p>`,"",a)}
  ]},
 
-{name:"Laboratorio",at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Pruébenlo",key:true,idea:"Laboratorio: arma tu propio S",
+{name:"Laboratorio",simple:"Toquen vértices y vean al instante si su elección sirve.",at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Pruébenlo",key:true,idea:"Laboratorio: arma tu propio S",
  note:"Escriban una fórmula, toquen vértices para armar S y el verificador responde en vivo. La búsqueda de este botón es fuerza bruta en el navegador. En la demo en vivo se usa milp con la app.",
  steps:[
  (c,a)=>{
@@ -580,9 +587,9 @@ function escenasViaje(V){
   (c,a)=>{gr(c,a);if(c.g){c.g.allV("hide");c.g.allE("hide");seq(a,[...c.g.lab.keys()],Math.max(30,1500/V.N),i=>c.g.vc(i,"hide",false))}
    say(`Un vértice por cada literal de cada cláusula: 3m = <b>${V.N}</b> vértices.`,a);if(!draw)say(`Con ${m} cláusulas el dibujo no se lee: seguimos con números.`,a)},
   (c,a)=>{if(c.g){const t=c.g.E.filter(c.g.isTri);seq(a,t,Math.max(20,1500/t.length),([u,v])=>c.g.e(u,v).classList.remove("hide"))}
-   say(`Un triángulo por cláusula: <b>${3*m}</b> aristas.`,a)},
+   say(`Un triángulo por cláusula: <b>${3*m}</b> aristas.<br>Así no se eligen dos literales de la misma cláusula.`,a)},
   (c,a)=>{if(c.g){const o=c.g.E.filter(e=>!c.g.isTri(e));seq(a,o,Math.max(15,1500/Math.max(1,o.length)),([u,v])=>c.g.e(u,v).classList.remove("hide"))}
-   say(`Una arista entre cada x<sub>i</sub> y cada ¬x<sub>i</sub>: <b>${V.E-3*m}</b> aristas.`,a)},
+   say(`Una arista entre cada x<sub>i</sub> y cada ¬x<sub>i</sub>: <b>${V.E-3*m}</b> aristas.<br>Así no se elige un literal y su opuesto.`,a)},
   (c,a)=>H(`<div class="counter"><b>k = ${V.k}</b><span>= m</span><span class="f">N = 3m = ${V.N} vértices · |E| = ${V.E} ≤ 3m + C(3m, 2) = O(m²)</span></div>`,"",a)
   ]});
  L.push({name:"milp",at:["X","FX","MILP"],tok:"MILP",ref:"1.2 · 1.4",key:draw,full:!draw,idea:"El programa entero de f(x), resuelto con milp",
@@ -649,7 +656,15 @@ function escenasViaje(V){
    c.build(V.F);q.onclick=e=>{const b=e.target.closest("button");if(!b)return;c.S=new Set(b.dataset.s?V.S:[]);c.render()}}]});
  return L;
 }
-if(VIAJE)SC=escenasViaje(VIAJE);
+// Recorrido corto (para exponer): sc.corto agrupa los pasos de la versión completa, un grupo por clic.
+// Las escenas sin «corto» son apéndice: solo salen en la versión completa. Nada se duplica ni se borra.
+const agrupar=(sc,g)=>(c,a)=>{const n0=side.children.length;g.forEach(i=>sc.steps[i](c,a));
+ const h=[...side.children];h.slice(n0).forEach(e=>e.classList.contains("line")&&e.classList.add("new"));
+ // si no cabe, se ocultan primero los textos más viejos: lo actual siempre se lee entero
+ for(const e of h.slice(0,n0)){if(side.scrollHeight<=side.clientHeight+12)break;e.classList.add("viejo")}};
+const COMPLETA=VIAJE?escenasViaje(VIAJE):SC,CORTA=COMPLETA.filter(sc=>sc.corto).map(sc=>({...sc,steps:sc.corto.map(g=>agrupar(sc,g))}));
+let corta=!VIAJE&&!location.hash.startsWith("#t");
+SC=corta?CORTA:COMPLETA;
 
 // ---------------- mapa de ruta ----------------
 const RP={X:[70,44],FX:[380,44],MILP:[690,44],S:[690,94],HS:[380,94],OK:[70,94],NO:[930,69]};
@@ -669,10 +684,19 @@ function route(sc){const on=new Set(sc.at);
 
 // ---------------- navegación ----------------
 const prog=$("#prog"),notes=$("#notes");
-SC.forEach((sc,i)=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<span class="fill"></span><span style="position:relative">${sc.name}</span>`;b.onclick=()=>go(i,0,true);prog.appendChild(b)});
+function chips(){prog.innerHTML="";SC.forEach((sc,i)=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<span class="fill"></span><span style="position:relative">${sc.name}</span>`;b.onclick=()=>go(i,0,true);prog.appendChild(b)});
+ $("#modo").hidden=!!VIAJE;$("#modo").textContent=corta?"Ver completa (C)":"Ver corta (C)"}
+// cambia de versión sin perder el lugar: misma escena y mismo paso (o la escena anterior más cercana)
+function cambiarModo(){if(VIAJE)return;
+ const sc=COMPLETA.find(x=>x.name===SC[S].name),paso=corta?sc.corto[ST].at(-1):ST;
+ corta=!corta;SC=corta?CORTA:COMPLETA;chips();
+ if(!corta)return go(COMPLETA.indexOf(sc),paso,false);
+ let i=COMPLETA.indexOf(sc);while(!COMPLETA[i].corto)i--;
+ const g=COMPLETA[i].corto,k=COMPLETA[i]===sc?g.findIndex(x=>x.at(-1)>=paso):g.length-1;
+ go(CORTA.findIndex(x=>x.name===COMPLETA[i].name),k<0?g.length-1:k,false)}
 function go(s,step,a){
  gen++;S=s;ST=step;const sc=SC[s];a=a&&!RM.matches;
- idea.textContent=sc.idea;$("#eyebrow").textContent=sc.ref;route(sc);svg.innerHTML="";svg.onclick=null;side.innerHTML="";
+ idea.textContent=sc.idea;$("#simple").textContent=sc.simple||"";$("#simple").hidden=!sc.simple;$("#eyebrow").textContent=sc.ref;route(sc);svg.innerHTML="";svg.onclick=null;side.innerHTML="";
  stage.className=sc.full?"full":"";$("#key").hidden=!sc.key;
  const c={};
  // Los pasos ya vistos se reconstruyen sin transiciones: si no, sus marcas y colores se
@@ -689,7 +713,7 @@ function go(s,step,a){
  $("#prev").disabled=s===0&&step===0;
  $("#next").disabled=s===SC.length-1&&step===sc.steps.length-1;
  notes.innerHTML=`<b>${sc.name}.</b> ${sc.note}`;
- try{history.replaceState(null,"","#"+s+"."+step)}catch(e){}
+ try{history.replaceState(null,"",(corta||VIAJE?"#":"#t")+s+"."+step)}catch(e){}
 }
 function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
 function prev(){if(ST>0)go(S,ST-1,false);else if(S>0)go(S-1,SC[S-1].steps.length-1,false)}
@@ -701,8 +725,10 @@ addEventListener("keydown",e=>{
  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();next()}
  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}
  else if(e.key==="n"||e.key==="N")toggleNotes();
+ else if(e.key==="c"||e.key==="C")cambiarModo();
 });
-const hm=/^#(\d+)\.(\d+)$/.exec(location.hash),hs=hm?Math.min(+hm[1],SC.length-1):0;
+$("#modo").onclick=cambiarModo;chips();
+const hm=/^#t?(\d+)\.(\d+)$/.exec(location.hash),hs=hm?Math.min(+hm[1],SC.length-1):0;
 go(hs,hm?Math.min(+hm[2],SC[hs].steps.length-1):0,false);
 </script>
 </body>
