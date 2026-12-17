@@ -1,14 +1,43 @@
 # Hipótesis del experimento (3.2)
 
-> Escrita y con commit **antes** de correr `python experimento.py`: la fecha del commit
-> demuestra que la hipótesis es previa a las mediciones.
-> Redactada por Claude Code a pedido de los integrantes (ver la declaración de uso de IA del informe).
+> Escrita y con commit **antes** de correr el experimento completo (`python experimento.py`); hasta ahora
+> solo se había corrido la prueba rápida del código (`--rapido`). Este archivo junta dos versiones
+> previas, que siguen en el historial con su fecha: la de Julián León (commit `4261e1c`, 17 dic 2026,
+> 00:47) y la de María Emilia Granda (commits `f02d292`, 00:04, y `b80e2eb`, 00:08).
+>
+> Uso de IA: la hipótesis es un trabajo conjunto de los dos integrantes, con Claude Code como apoyo. Parte
+> del razonamiento salió de preguntas guiadas. Claude Code también corrigió el dictado, ayudó a redactar el
+> texto (incluidas H2 y H3) a partir del dictado y los pedidos de los integrantes, propuso la regla de 3 de 5
+> y juntó las dos versiones. El detalle está en la declaración de uso de IA del informe.
+> (Esta nota se actualizó después de empezar la corrida; las predicciones no cambiaron.)
 
-**¿Cuál de los dos caminos será más rápido: por Independent Set o 3-SAT directo?**
+## 1. En qué coincidimos (hipótesis general)
+
+El camino directo será más rápido que el de Independent Set en todos los tamaños. Las dos versiones lo
+atribuyen a que el programa del grafo es más grande y a que abre más nodos de branch and bound. También
+coinciden en que el directo llega a un n mayor dentro de 60 s.
+
+## 2. Nuestras razones
+
+### Versión de Julián
+
+Creemos que el camino directo va a ser mucho más rápido, en todos los tamaños.
+
+La cantidad de interruptores (variables 0/1) en el grafo crece un montón, por la cantidad de vértices
+que hay. Con n = 200 son más de 2300 interruptores más que en el directo. La cantidad de reglas
+igualmente crece un montón, por todas las aristas que hay que poner para no incluir los opuestos.
+
+En el directo las ramas avanzan parejo: si ya sabemos el valor de una variable, sea 1 o 0, únicamente
+nos toca decidir las otras.
+
+En el grafo, cuando se elige un vértice, ya se satisface todo ese triángulo y se ponen en 0 los
+opuestos. Pero cuando no se elige, todavía quedan un montón de opciones, porque lo único que dice es
+que no se eligió ese vértice para esa cláusula. Como esa rama deja tanto por decidir, creemos que el
+grafo abre más nodos.
+
+### Versión de María Emilia
 
 El camino directo será más rápido en todos los tamaños, y la diferencia crecerá con n.
-
-**¿Por qué?**
 
 1. *Tamaño.* El programa directo tiene n variables y m restricciones. El de Independent Set tiene
    3m variables (un vértice por literal) y |E| + 1 restricciones: 3m aristas de los triángulos más
@@ -27,19 +56,33 @@ El camino directo será más rápido en todos los tamaños, y la diferencia crec
    El presolve de HiGHS podría detectar los triángulos como cliques y achicar la diferencia, pero no
    esperamos que la elimine.
 
-**¿Hasta qué tamaño n esperan que llegue cada uno dentro de 60 s?**
+## 3. En qué diferimos
 
+**Por qué el grafo abre más nodos.** Julián: al no elegir un vértice, esa rama deja mucho por decidir.
+María Emilia: hay muchas soluciones equivalentes, y esa simetría hace explorar más para probar un «no».
+
+**Hasta qué tamaño n llega cada uno dentro de 60 s.**
+
+*Julián.*
+El grafo se pasa antes de los 60 s y el directo llega a un n mayor, por varios tamaños de la lista
+20, 40, 60, 80, 100, 150, 200. Contamos que un camino llega a un tamaño si resuelve al menos 3 de las
+5 fórmulas.
+
+*María Emilia.*
 Las fórmulas están en el umbral m ≈ 4.26 n, donde 3-SAT aleatorio es más difícil y la mitad de las
 instancias son «no», que obligan a recorrer todo el árbol. Esperamos que el directo resuelva todas
 las instancias hasta n ≈ 80 y empiece a fallar por tiempo en n = 100–150, y que el camino por
 Independent Set resuelva todas hasta n ≈ 40 y empiece a fallar en n = 60–80.
+
+**Qué cuenta como llegar.** Julián: al menos 3 de las 5 fórmulas. María Emilia: todas. El experimento
+mide la fracción resuelta, así que se pueden revisar las dos reglas.
 
 ---
 
 # Hipótesis secundarias (para las amenazas a la validez de 3.4)
 
 Escritas y con commit antes de ver cualquier resultado del experimento principal y antes de correr el
-experimento de H2. También las redactó Claude Code a pedido de los integrantes.
+experimento de H2.
 
 ## H2. La proporción cláusulas/variables cambia la dificultad
 
@@ -59,9 +102,9 @@ Esperamos que el camino directo sea más rápido que el de Independent Set en to
 como en la hipótesis principal.
 
 **Por qué.** Moore y Mertens, *The Nature of Computation*, §14.1.1 y figura 14.2, reportan para
-3-SAT aleatorio un umbral α_c ≈ 4.267: por debajo casi todas las fórmulas son satisfacibles, por
-encima casi ninguna, y los algoritmos tardan más cerca del umbral. `generar_3sat` sigue ese modelo:
-cada cláusula elige tres variables distintas al azar y niega cada una con probabilidad ½.
+3-SAT aleatorio un umbral α_c ≈ 4.267: por debajo casi todas las fórmulas son satisfacibles y por
+encima casi ninguna. En §14.1.2 y la figura 14.3 muestran que el algoritmo DPLL tarda más cerca del
+umbral. `generar_3sat` sigue ese modelo: cada cláusula elige tres variables distintas al azar y niega cada una con probabilidad ½.
 
 **Experimento.** n = 60; m/n ∈ {3, 3.5, 4, 4.26, 4.5, 5, 6}; 5 fórmulas por proporción con semilla
 fija; límite de 60 s; los dos caminos. Se mide la fracción de «sí», el tiempo mediano, los nodos y la
