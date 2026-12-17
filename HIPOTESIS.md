@@ -33,3 +33,51 @@ Las fórmulas están en el umbral m ≈ 4.26 n, donde 3-SAT aleatorio es más di
 instancias son «no», que obligan a recorrer todo el árbol. Esperamos que el directo resuelva todas
 las instancias hasta n ≈ 80 y empiece a fallar por tiempo en n = 100–150, y que el camino por
 Independent Set resuelva todas hasta n ≈ 40 y empiece a fallar en n = 60–80.
+
+---
+
+# Hipótesis secundarias (para las amenazas a la validez de 3.4)
+
+Escritas y con commit antes de ver cualquier resultado del experimento principal y antes de correr el
+experimento de H2. También las redactó Claude Code a pedido de los integrantes.
+
+## H2. La proporción cláusulas/variables cambia la dificultad
+
+**Pregunta.** ¿Las fórmulas con m = 4.26 n son las más difíciles, o el generador produce instancias
+fáciles?
+
+**Predicción.** Con n fijo, el tiempo y los nodos de branch and bound de los dos caminos tendrán un
+pico cerca de m/n ≈ 4.26 y bajarán hacia los dos lados:
+
+- con pocas cláusulas (m/n = 3) casi todas las fórmulas serán «sí» y tendrán muchas soluciones, así
+  que el solver encontrará una pronto;
+- con muchas cláusulas (m/n = 6) casi todas serán «no» y la contradicción aparecerá con poco
+  ramificado;
+- cerca de 4.26, alrededor de la mitad serán «sí» y la otra mitad «no», y serán las más lentas.
+
+Esperamos que el camino directo sea más rápido que el de Independent Set en todas las proporciones,
+como en la hipótesis principal.
+
+**Por qué.** Moore y Mertens, *The Nature of Computation*, §14.1.1 y figura 14.2, reportan para
+3-SAT aleatorio un umbral α_c ≈ 4.267: por debajo casi todas las fórmulas son satisfacibles, por
+encima casi ninguna, y los algoritmos tardan más cerca del umbral. `generar_3sat` sigue ese modelo:
+cada cláusula elige tres variables distintas al azar y niega cada una con probabilidad ½.
+
+**Experimento.** n = 60; m/n ∈ {3, 3.5, 4, 4.26, 4.5, 5, 6}; 5 fórmulas por proporción con semilla
+fija; límite de 60 s; los dos caminos. Se mide la fracción de «sí», el tiempo mediano, los nodos y la
+fracción resuelta dentro del límite.
+
+## H3. Las instancias «no» cuestan más que las «sí»
+
+**Pregunta.** ¿Demostrar que una fórmula no tiene solución cuesta más que encontrar una solución?
+
+**Predicción.** En los dos caminos, las instancias «no» tendrán más nodos de branch and bound y más
+tiempo que las «sí» del mismo tamaño, y la diferencia crecerá con n.
+
+**Por qué.** Para responder «sí», branch and bound puede parar en cuanto encuentra una solución
+entera factible, aunque no haya explorado todo el árbol. Para responder «no» tiene que descartar
+todas las ramas, y como la relajación con todo en ½ es factible siempre (ver la hipótesis
+principal), casi ninguna rama se poda por infactibilidad de la relajación.
+
+**Experimento.** Ninguno nuevo: se separan por respuesta («sí» / «no») las mediciones del
+experimento principal (`resultados/experimento.csv`), por tamaño y por camino.
